@@ -1,0 +1,17 @@
+fastapi==0.115.12
+uvicorn==0.34.1
+python-multipart==0.0.20
+python-dotenv==1.1.0
+passlib==1.7.4
+bcrypt==4.0.1
+python-jose==3.5.0
+pymongo==4.13.2
+motor==3.7.1
+email-validator==2.2.0
+pydantic==2.11.3
+inference-sdk==0.51.5
+cloudinary==1.32.0
+Pillow==11.3.0
+requests==2.32.3
+gradio_client==2.3.0
+httpx==0.28.1

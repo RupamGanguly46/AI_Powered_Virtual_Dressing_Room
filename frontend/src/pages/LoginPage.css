@@ -1,0 +1,210 @@
+.login-font-cinzel {
+  font-family: "Cinzel", serif;
+}
+
+.login-font-serifjp {
+  font-family: "Noto Serif JP", serif;
+}
+
+.login-font-serif {
+  font-family: "Shippori Mincho", serif;
+}
+
+.login-font-sans {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* Custom Sakura Flower Cursor (active only while LoginPage is mounted) */
+@media (hover: hover) and (pointer: fine) {
+  body.login-cursor-enabled,
+  body.login-cursor-enabled button,
+  body.login-cursor-enabled a,
+  body.login-cursor-enabled input {
+    cursor: none !important;
+  }
+}
+
+.kagami-login-root #sakura-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none !important;
+  z-index: 999999;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease-out;
+  transform: translate3d(-100px, -100px, 0);
+}
+
+.kagami-login-root #sakura-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none !important;
+  z-index: 30;
+}
+
+@keyframes subtleBreathingLogin {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04) translate(-0.5%, -0.5%);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kagami-login-root .animate-breathing-bg {
+  animation: subtleBreathingLogin 26s ease-in-out infinite alternate;
+}
+
+/* Glassmorphism Cards */
+.kagami-glass-card {
+  background: rgba(255, 248, 247, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(250, 163, 175, 0.45);
+  box-shadow: 0 16px 40px -8px rgba(36, 11, 14, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+}
+
+.benefit-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(250, 163, 175, 0.35);
+  box-shadow: 0 8px 24px -6px rgba(36, 11, 14, 0.2);
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.benefit-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #faa3af;
+  box-shadow: 0 12px 30px -6px rgba(217, 93, 121, 0.3);
+}
+
+/* Custom Input Styling */
+.kagami-input-wrapper {
+  position: relative;
+  transition: all 0.25s ease;
+}
+
+.kagami-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid #f3c4cc;
+  color: #240b0e;
+  padding: 0.85rem 1rem 0.85rem 2.85rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(36, 11, 14, 0.04) inset;
+}
+
+.kagami-input-password {
+  padding-right: 2.75rem;
+}
+
+.kagami-input:focus {
+  border-color: #d95d79;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(250, 163, 175, 0.35),
+    0 2px 6px rgba(36, 11, 14, 0.04) inset;
+}
+
+.kagami-input::placeholder {
+  color: #9ca3af;
+  font-size: 0.9rem;
+}
+
+/* Primary Atelier Button */
+.btn-kagami-primary {
+  background: linear-gradient(135deg, #240b0e 0%, #46171e 50%, #7f4d5e 100%);
+  color: #fff8f7;
+  border: 1px solid rgba(250, 163, 175, 0.5);
+  box-shadow: 0 6px 20px rgba(36, 11, 14, 0.4),
+    0 0 14px rgba(250, 163, 175, 0.25);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-kagami-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(36, 11, 14, 0.5),
+    0 0 20px rgba(250, 163, 175, 0.45);
+  border-color: #ffdadd;
+}
+
+.btn-kagami-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-kagami-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transition: 0.6s;
+}
+
+.btn-kagami-primary:hover::after {
+  left: 100%;
+}
+
+/* Secondary outline button */
+.btn-kagami-secondary {
+  background: rgba(255, 255, 255, 0.85);
+  color: #240b0e;
+  border: 1.5px solid #f3c4cc;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.btn-kagami-secondary:hover {
+  background: #ffffff;
+  border-color: #d95d79;
+  color: #d95d79;
+  box-shadow: 0 4px 14px rgba(217, 93, 121, 0.2);
+}
+
+/* Kanji Watermark Seal */
+.kanji-watermark {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-family: "Noto Serif JP", serif;
+  font-size: 5rem;
+  font-weight: 700;
+  color: rgba(250, 163, 175, 0.14);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kagami-login-root a {
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kagami-login-root .animate-breathing-bg {
+    animation: none !important;
+  }
+}

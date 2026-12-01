@@ -1,0 +1,109 @@
+.intro-font-serif {
+  font-family: "Shippori Mincho", serif;
+}
+
+.intro-font-sans {
+  font-family: "Zen Kaku Gothic New", sans-serif;
+}
+
+@keyframes subtleBreathing {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05) translate(-0.5%, -0.5%);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-breathing-bg {
+  animation: subtleBreathing 26s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 8px 30px rgba(250, 163, 175, 0.42), 0 0 1px 1px rgba(255, 255, 255, 0.8) inset;
+  }
+  50% {
+    box-shadow: 0 12px 42px rgba(250, 163, 175, 0.65), 0 0 2px 1.5px rgba(255, 255, 255, 0.95) inset;
+  }
+}
+
+.pulse-glow-btn {
+  animation: pulseGlow 3.5s ease-in-out infinite;
+}
+
+@keyframes audioWave {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
+.audio-bar:nth-child(1) {
+  animation: audioWave 1.2s ease-in-out infinite 0.1s;
+}
+.audio-bar:nth-child(2) {
+  animation: audioWave 1.4s ease-in-out infinite 0.3s;
+}
+.audio-bar:nth-child(3) {
+  animation: audioWave 1.1s ease-in-out infinite 0.2s;
+}
+.audio-bar:nth-child(4) {
+  animation: audioWave 1.5s ease-in-out infinite 0.4s;
+}
+
+.audio-paused .audio-bar {
+  animation-play-state: paused;
+  height: 4px;
+}
+
+#sakura-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none !important;
+  z-index: 40;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.intro-cursor-enabled,
+  body.intro-cursor-enabled button,
+  body.intro-cursor-enabled a {
+    cursor: none !important;
+  }
+}
+
+#sakura-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none !important;
+  z-index: 999999;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease-out;
+  transform: translate3d(-100px, -100px, 0);
+}
+
+.sakura-intro-root a {
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathing-bg,
+  .pulse-glow-btn,
+  .audio-bar {
+    animation: none !important;
+  }
+}
