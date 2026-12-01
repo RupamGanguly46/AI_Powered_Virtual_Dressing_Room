@@ -284,8 +284,9 @@ function AppContent({ isDarkMode, setIsDarkMode }) {
   const location = useLocation();
   const isIntroView =
     location.pathname === "/intro" || (location.pathname === "/" && !user);
-  const isLoginView = location.pathname === "/login";
-  const hideChrome = isIntroView || isLoginView;
+  const isAuthView =
+    location.pathname === "/login" || location.pathname === "/register";
+  const hideChrome = isIntroView || isAuthView;
 
   return (
     <>
@@ -295,7 +296,7 @@ function AppContent({ isDarkMode, setIsDarkMode }) {
       <div
         style={{
           minHeight: "100vh",
-          background: isLoginView
+          background: isAuthView
             ? "#240B0E"
             : isIntroView
               ? "#fff8f7"

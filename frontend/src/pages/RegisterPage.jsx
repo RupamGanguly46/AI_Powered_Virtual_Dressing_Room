@@ -1,34 +1,78 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Layout, Typography, Card, Form, Input, Button, Alert, Divider, Row, Col } from "antd";
-import { MailOutlined, LockOutlined, EyeInvisibleOutlined, EyeTwoTone, CheckCircleOutlined } from "@ant-design/icons";
+import SakuraAuthShell, {
+  AuthAlert,
+  PasswordToggleButton,
+} from "../components/SakuraAuthShell";
 
-const { Content } = Layout;
-const { Title, Text } = Typography;
-
-const RegisterPage = ({ isDarkMode }) => {
-  const { register } = useAuth();
+const RegisterPage = () => {
+  const { register, updateProfile } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState("");
 
-  const bgColor = isDarkMode ? "#0f0f0f" : "#f9fafb";
-  const cardColor = isDarkMode ? "#1c1c1c" : "#ffffff";
-  const textColor = isDarkMode ? "#e4e4e4" : "#111827";
-  const subText = isDarkMode ? "#9ca3af" : "#4b5563";
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const flourishRef = useRef(null);
 
-  const handleSubmit = async (values) => {
-    setLoading(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setError("");
+    setSuccessMsg("");
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setError("Please enter your email!");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Please enter a valid email!");
+      return;
+    }
+    if (!password) {
+      setError("Please enter your password!");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+    if (!confirmPassword) {
+      setError("Please confirm your password!");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match!");
+      return;
+    }
+
+    setLoading(true);
     try {
-      const result = await register(values.email, values.password);
+      const result = await register(trimmedEmail, password);
       if (!result.success) {
         setError(result.message || "Registration failed");
       } else {
+        const trimmedName = fullName.trim();
+        if (trimmedName) {
+          const [firstName, ...rest] = trimmedName.split(/\s+/);
+          await updateProfile({
+            first_name: firstName,
+            last_name: rest.join(" "),
+          });
+        }
+        setSuccessMsg("Welcome to Kagami! Preparing your personalized Kyoto virtual fitting atelier...");
+        if (flourishRef.current) {
+          flourishRef.current(window.innerWidth / 2, window.innerHeight / 2, 24);
+        }
         navigate("/");
       }
-    } catch (err) {
+    } catch {
       setError("Registration failed. Please try again.");
     } finally {
       setLoading(false);
@@ -36,254 +80,219 @@ const RegisterPage = ({ isDarkMode }) => {
   };
 
   return (
-    <Layout style={{ minHeight: "100vh", background: bgColor }}>
-      <Content style={{ padding: "2rem 2.5rem" }}>
-        <div className="max-w-md mx-auto">
-          {/* Header Section */}
-          <div className="text-center mb-16 mt-12">
-            <Title
-              level={1}
-              style={{
-                color: textColor,
-                marginBottom: 18,
-                fontSize: "2.7rem",
-                fontWeight: 800,
-                letterSpacing: 1.1,
-                lineHeight: 1.1
-              }}
-            >
-              <span style={{ color: "#0ea5e9", borderBottom: "4px solid #0ea5e9", paddingBottom: 4 }}>Join Smart Virtual Wardrobe</span>
-            </Title>
-            <Text
-              style={{
-                color: subText,
-                fontSize: "1.18rem",
-                display: "block",
-                marginBottom: 30,
-                fontWeight: 500
-              }}
-            >
-              Create your account and start your fashion journey today
-            </Text>
-          </div>
+    <SakuraAuthShell
+      badgeText="New Atelier Registration"
+      headingLead="JOIN"
+      headingAccent="Kagami"
+      subtitle="Create your Smart Virtual Wardrobe account to enter your private Kyoto styling sanctuary."
+      flourishRef={flourishRef}
+    >
+      <AuthAlert error={error} successMsg={successMsg} />
 
-          {/* Registration Form */}
-          <Card
-            style={{
-              background: cardColor,
-              border: "none",
-              borderRadius: 16,
-              boxShadow: "0 4px 20px rgba(0,0,0,0.1)"
-            }}
+      <form className="space-y-4 relative z-10" id="kagami-register-form" onSubmit={handleSubmit} noValidate>
+        {/* Full Name Input Field */}
+        <div className="space-y-1.5 text-left">
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider text-[#240B0E]"
+            htmlFor="signup-name"
           >
-            {error && (
-              <Alert
-                message={error}
-                type="error"
-                showIcon
-                style={{ marginBottom: 24 }}
-              />
-            )}
-
-            <Form
-              name="register"
-              onFinish={handleSubmit}
-              layout="vertical"
-              size="large"
-            >
-              <Form.Item
-                name="email"
-                label={<Text style={{ color: textColor }}>Email</Text>}
-                rules={[
-                  { required: true, message: "Please enter your email!" },
-                  { type: "email", message: "Please enter a valid email!" }
-                ]}
-              >
-                <Input
-                  prefix={<MailOutlined style={{ color: subText }} />}
-                  placeholder="Enter your email"
-                  style={{ borderRadius: 8 }}
+            Full Name
+          </label>
+          <div className="kagami-input-wrapper">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7F4D5E]/70">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                 />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                label={<Text style={{ color: textColor }}>Password</Text>}
-                rules={[
-                  { required: true, message: "Please enter your password!" },
-                  { min: 6, message: "Password must be at least 6 characters" }
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined style={{ color: subText }} />}
-                  placeholder="Create a password"
-                  iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                  style={{ borderRadius: 8 }}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="confirmPassword"
-                label={<Text style={{ color: textColor }}>Confirm Password</Text>}
-                dependencies={['password']}
-                rules={[
-                  { required: true, message: "Please confirm your password!" },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue('password') === value) {
-                        return Promise.resolve();
-                      }
-                      return Promise.reject(new Error('Passwords do not match!'));
-                    },
-                  }),
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined style={{ color: subText }} />}
-                  placeholder="Confirm your password"
-                  iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                  style={{ borderRadius: 8 }}
-                />
-              </Form.Item>
-
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={loading}
-                  block
-                  size="large"
-                  style={{
-                    borderRadius: 8,
-                    fontWeight: 700,
-                    fontSize: "1.08rem",
-                    padding: "0.7rem 2.1rem",
-                    background: "linear-gradient(90deg, #0ea5e9 60%, #38bdf8 100%)",
-                    boxShadow: "0 2px 12px #0ea5e955",
-                    border: "none"
-                  }}
-                >
-                  Create Account
-                </Button>
-              </Form.Item>
-            </Form>
-
-            <Divider style={{ margin: "24px 0" }}>
-              <Text style={{ color: subText }}>Already have an account?</Text>
-            </Divider>
-
-            <div className="text-center">
-              <Link to="/login">
-                <Button size="large" style={{ borderRadius: 8 }}>
-                  Sign In Instead
-                </Button>
-              </Link>
-            </div>
-          </Card>
-
-          {/* Benefits Section */}
-          <div className="mt-14 mb-10">
-            <Title
-              level={3}
-              style={{
-                color: textColor,
-                marginBottom: 22,
-                marginTop: 50,
-                textAlign: "center",
-                fontWeight: 700,
-                fontSize: "1.35rem",
-                letterSpacing: 0.5
-              }}
-            >
-              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why use Smart Virtual Wardrobe?</span>
-            </Title>
-            <Row gutter={[32, 32]} justify="center">
-              <Col xs={24} sm={12} md={8} lg={6}>
-                <Card
-                  style={{
-                    background: cardColor,
-                    border: "none",
-                    borderRadius: 20,
-                    textAlign: "center",
-                    boxShadow: isDarkMode ? "0 2px 16px #0006" : "0 2px 16px #0ea5e933",
-                    minHeight: 120,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center"
-                  }}
-                  bodyStyle={{ padding: "1.5rem 1rem" }}
-                >
-                  <div className="text-4xl mb-3" style={{ fontSize: '1.8rem' }}>👗</div>
-                  <Text style={{ color: subText, fontSize: "1.08rem" }}>Virtual try-on for clothes</Text>
-                </Card>
-              </Col>
-              <Col xs={24} sm={12} md={8} lg={6}>
-                <Card
-                  style={{
-                    background: cardColor,
-                    border: "none",
-                    borderRadius: 20,
-                    textAlign: "center",
-                    boxShadow: isDarkMode ? "0 2px 16px #0006" : "0 2px 16px #0ea5e933",
-                    minHeight: 120,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center"
-                  }}
-                  bodyStyle={{ padding: "1.5rem 1rem" }}
-                >
-                  <div className="text-4xl mb-3" style={{ fontSize: '1.8rem' }}>👕</div>
-                  <Text style={{ color: subText, fontSize: "1.08rem" }}>Personal digital wardrobe</Text>
-                </Card>
-              </Col>
-              <Col xs={24} sm={12} md={8} lg={6}>
-                <Card
-                  style={{
-                    background: cardColor,
-                    border: "none",
-                    borderRadius: 20,
-                    textAlign: "center",
-                    boxShadow: isDarkMode ? "0 2px 16px #0006" : "0 2px 16px #0ea5e933",
-                    minHeight: 120,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center"
-                  }}
-                  bodyStyle={{ padding: "1.5rem 1rem" }}
-                >
-                  <div className="text-4xl mb-3" style={{ fontSize: '1.8rem' }}>❤️</div>
-                  <Text style={{ color: subText, fontSize: "1.08rem" }}>Save favorite combinations</Text>
-                </Card>
-              </Col>
-              <Col xs={24} sm={12} md={8} lg={6}>
-                <Card
-                  style={{
-                    background: cardColor,
-                    border: "none",
-                    borderRadius: 20,
-                    textAlign: "center",
-                    boxShadow: isDarkMode ? "0 2px 16px #0006" : "0 2px 16px #0ea5e933",
-                    minHeight: 120,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center"
-                  }}
-                  bodyStyle={{ padding: "1.5rem 1rem" }}
-                >
-                  <div className="text-4xl mb-3" style={{ fontSize: '1.8rem' }}>📈</div>
-                  <Text style={{ color: subText, fontSize: "1.08rem" }}>Style history and analytics</Text>
-                </Card>
-              </Col>
-            </Row>
+              </svg>
+            </span>
+            <input
+              autoComplete="name"
+              className="kagami-input"
+              id="signup-name"
+              name="name"
+              placeholder="Enter your full name"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
           </div>
-          
         </div>
-      </Content>
-    </Layout>
+
+        {/* Email Input Field */}
+        <div className="space-y-1.5 text-left">
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider text-[#240B0E] flex items-center justify-between"
+            htmlFor="signup-email"
+          >
+            <span>Email Address</span>
+            <span className="text-[10px] text-[#7F4D5E]/80 font-normal">Kyoto ID</span>
+          </label>
+          <div className="kagami-input-wrapper">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7F4D5E]/70">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </span>
+            <input
+              autoComplete="email"
+              className="kagami-input"
+              id="signup-email"
+              name="email"
+              placeholder="Enter your email"
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Create Password Input Field */}
+        <div className="space-y-1.5 text-left">
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider text-[#240B0E]"
+            htmlFor="signup-password"
+          >
+            Create Password
+          </label>
+          <div className="kagami-input-wrapper">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7F4D5E]/70">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                />
+              </svg>
+            </span>
+            <input
+              autoComplete="new-password"
+              className="kagami-input kagami-input-password"
+              id="signup-password"
+              minLength={6}
+              name="password"
+              placeholder="Create a strong password (min 6 characters)"
+              required
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <PasswordToggleButton
+              visible={showPassword}
+              onToggle={() => setShowPassword((prev) => !prev)}
+            />
+          </div>
+        </div>
+
+        {/* Confirm Password Input Field */}
+        <div className="space-y-1.5 text-left">
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider text-[#240B0E]"
+            htmlFor="signup-confirm-password"
+          >
+            Confirm Password
+          </label>
+          <div className="kagami-input-wrapper">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7F4D5E]/70">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                />
+              </svg>
+            </span>
+            <input
+              autoComplete="new-password"
+              className="kagami-input kagami-input-password"
+              id="signup-confirm-password"
+              minLength={6}
+              name="confirm_password"
+              placeholder="Confirm your password"
+              required
+              type={showConfirmPassword ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <PasswordToggleButton
+              visible={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword((prev) => !prev)}
+              label="Toggle confirm password visibility"
+            />
+          </div>
+        </div>
+
+        {/* Submit Button with Spinner */}
+        <div className="pt-2">
+          <button
+            className={`btn-kagami-primary w-full py-3.5 px-4 rounded-xl login-font-cinzel font-bold text-xs sm:text-sm tracking-[0.16em] uppercase flex items-center justify-center gap-2 group ${
+              loading ? "opacity-90 cursor-wait" : ""
+            }`}
+            disabled={loading}
+            id="submit-button"
+            type="submit"
+          >
+            {loading ? (
+              <span className="flex items-center gap-2" id="btn-spinner">
+                <svg className="animate-spin h-4 w-4 text-[#FFDADD]" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path
+                    className="opacity-75"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span>Preparing Sanctuary...</span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-2" id="btn-text">
+                <span>Create Kagami Wardrobe Account</span>
+                <span className="login-font-serifjp text-[#FAA3AF]">鏡</span>
+                <svg
+                  className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </span>
+            )}
+          </button>
+        </div>
+      </form>
+
+      {/* Elegant Divider with Sakura Blossom Center */}
+      <div className="relative my-6 flex items-center justify-center">
+        <div className="border-t border-[#FAA3AF]/40 w-full" />
+        <div className="bg-white/90 px-3 py-0.5 text-[11px] login-font-sans text-[#7F4D5E]/80 flex items-center gap-1.5 shrink-0 rounded-full border border-[#FAA3AF]/30 shadow-sm">
+          <span>🌸</span>
+          <span>Already have an account?</span>
+        </div>
+        <div className="border-t border-[#FAA3AF]/40 w-full" />
+      </div>
+
+      {/* Sign In CTA Button */}
+      <div className="text-center">
+        <Link
+          className="btn-kagami-secondary block w-full py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wider transition-all text-center"
+          to="/login"
+        >
+          Sign In to Existing Account
+        </Link>
+      </div>
+    </SakuraAuthShell>
   );
 };
 
