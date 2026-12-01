@@ -394,8 +394,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 For queries or suggestions:
-- 📩 Email: spreveen123@gmail.com
-- 🌐 LinkedIn: https://linkedin.com/in/preveen-s/
+- 📩 Email: rupam.ganguly46@gmail.com
+- 🌐 LinkedIn: https://www.linkedin.com/in/rupamganguly46/
 
 ---
 
