@@ -1,0 +1,162 @@
+.font-shippori {
+  font-family: 'Shippori Mincho', serif;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-noto-serif {
+  font-family: 'Noto Serif', serif;
+}
+
+.font-noto-sans {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+/* Custom Sakura Flower Cursor & Trail styling (active only while WardrobePage is mounted) */
+@media (pointer: fine) {
+  body.wardrobe-cursor-enabled,
+  body.wardrobe-cursor-enabled button,
+  body.wardrobe-cursor-enabled a,
+  body.wardrobe-cursor-enabled input,
+  body.wardrobe-cursor-enabled select {
+    cursor: none !important;
+  }
+}
+
+#wardrobe-sakura-cursor {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.2s ease;
+  will-change: transform;
+}
+
+.wardrobe-cursor-active #wardrobe-sakura-cursor svg {
+  transform: scale(1.3) rotate(18deg);
+  filter: drop-shadow(0 0 10px rgba(250, 163, 175, 0.8));
+}
+
+.sakura-trail-petal {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  border-radius: 80% 12% 80% 18%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #faa3af 55%, #e8aabd 100%);
+  box-shadow: 0 0 8px rgba(255, 178, 188, 0.6);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: wardrobeBlossomDrift var(--duration, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wardrobeBlossomDrift {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.4) rotate(0deg);
+  }
+  40% {
+    opacity: 0.8;
+    transform: translate3d(
+        calc(var(--tx, 0px) + var(--dx, 15px) * 0.4),
+        calc(var(--ty, 0px) + var(--dy, 25px) * 0.4),
+        0
+      )
+      scale(1.1) rotate(calc(var(--rot, 60deg) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--tx, 0px) + var(--dx, 20px)),
+        calc(var(--ty, 0px) + var(--dy, 50px)),
+        0
+      )
+      scale(0.65) rotate(var(--rot, 120deg));
+  }
+}
+
+/* Ultra-clean Luxury Glass Tile */
+.sakura-wardrobe-tile {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(250, 163, 175, 0.28);
+  box-shadow: 0 4px 20px -6px rgba(127, 77, 94, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sakura-wardrobe-tile:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(250, 163, 175, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(127, 77, 94, 0.14), 0 0 18px -2px rgba(250, 163, 175, 0.28);
+}
+
+.sakura-wardrobe-tile-dark {
+  background: rgba(36, 15, 21, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(250, 163, 175, 0.22);
+  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 218, 221, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sakura-wardrobe-tile-dark:hover {
+  background: rgba(48, 20, 28, 0.92);
+  border-color: rgba(250, 163, 175, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55), 0 0 18px -2px rgba(250, 163, 175, 0.2);
+}
+
+/* Ambient Pulsing Glow around CTA */
+@keyframes wardrobeSoftPulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 6px 20px -3px rgba(250, 163, 175, 0.55), 0 0 0 0 rgba(250, 163, 175, 0.35);
+  }
+  50% {
+    box-shadow: 0 10px 28px -3px rgba(250, 163, 175, 0.75), 0 0 0 8px rgba(250, 163, 175, 0.12);
+  }
+}
+
+.cta-bloom-glow {
+  animation: wardrobeSoftPulseGlow 3.6s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sakura-wardrobe-root a {
+  text-decoration: none;
+}
+
+/* Normalize Ant Design Form items inside Kagami Drawer */
+.sakura-wardrobe-form .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.sakura-wardrobe-form .ant-form-item-label {
+  padding-bottom: 4px;
+}
+
+.sakura-wardrobe-form .ant-form-item-explain-error {
+  font-size: 12px;
+  color: #ba1a1a;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-bloom-glow {
+    animation: none;
+  }
+}
